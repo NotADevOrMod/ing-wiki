@@ -1,0 +1,121 @@
+package io.aegis.wiki.core;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
+
+/**
+ * Every article currently available to the screen.
+ *
+ * <p>Built-in articles ship inside the jar, so they are updated with the mod. Articles in the
+ * player's config folder are loaded afterwards and replace a built-in article with the same id.
+ * Files that cannot be read are skipped and reported in {@link #problems()}.
+ */
+public final class ArticleLibrary {
+
+    private static final String BUILT_IN_ROOT = "assets/aegis_wiki/packs/";
+    private static final String[] USER_FOLDERS = {Tab.BENDERS.id(), Tab.INGAME.id()};
+
+    private final Map<String, Article> byId;
+    private final List<String> problems;
+
+    private ArticleLibrary(Map<String, Article> byId, List<String> problems) {
+        this.byId = byId;
+        this.problems = problems;
+    }
+
+    public static ArticleLibrary load(ClassLoader loader, Path userRoot) {
+        Map<String, Article> byId = new LinkedHashMap<>();
+        List<String> problems = new ArrayList<>();
+
+        loadBuiltIn(loader, byId, problems);
+        for (String folder : USER_FOLDERS) {
+            loadFolder(userRoot.resolve(folder), byId, problems);
+        }
+        return new ArticleLibrary(byId, List.copyOf(problems));
+    }
+
+    public List<Article> all() {
+        return List.copyOf(byId.values());
+    }
+
+    public List<Article> inTab(Tab tab) {
+        List<Article> out = new ArrayList<>();
+        for (Article article : byId.values()) {
+            if (article.tab() == tab) {
+                out.add(article);
+            }
+        }
+        return out;
+    }
+
+    /** Returns the article with this id, or null. */
+    public Article byId(String id) {
+        return byId.get(id);
+    }
+
+    public List<String> problems() {
+        return problems;
+    }
+
+    private static void loadBuiltIn(ClassLoader loader, Map<String, Article> byId, List<String> problems) {
+        try (InputStream index = loader.getResourceAsStream(BUILT_IN_ROOT + "index.txt")) {
+            if (index == null) {
+                problems.add("built-in pack: index.txt is missing from the jar");
+                return;
+            }
+            for (String line : new String(index.readAllBytes(), StandardCharsets.UTF_8).split("\\R")) {
+                String name = line.strip();
+                if (name.isEmpty() || name.startsWith("#")) {
+                    continue;
+                }
+                try (InputStream in = loader.getResourceAsStream(BUILT_IN_ROOT + name)) {
+                    if (in == null) {
+                        problems.add("built-in pack: " + name + " is listed but missing");
+                        continue;
+                    }
+                    add(byId, problems, name, new String(in.readAllBytes(), StandardCharsets.UTF_8));
+                }
+            }
+        } catch (IOException e) {
+            problems.add("built-in pack: " + e.getMessage());
+        }
+    }
+
+    private static void loadFolder(Path folder, Map<String, Article> byId, List<String> problems) {
+        if (!Files.isDirectory(folder)) {
+            return;
+        }
+        List<Path> files = new ArrayList<>();
+        try (Stream<Path> listing = Files.list(folder)) {
+            listing.filter(path -> path.getFileName().toString().endsWith(".md")).sorted().forEach(files::add);
+        } catch (IOException e) {
+            problems.add(folder + ": " + e.getMessage());
+            return;
+        }
+        for (Path file : files) {
+            try {
+                add(byId, problems, file.getFileName().toString(), Files.readString(file, StandardCharsets.UTF_8));
+            } catch (IOException e) {
+                problems.add(file.getFileName() + ": " + e.getMessage());
+            }
+        }
+    }
+
+    private static void add(Map<String, Article> byId, List<String> problems, String fileName, String text) {
+        String stem = fileName.substring(fileName.lastIndexOf('/') + 1).replaceFirst("\\.md$", "");
+        try {
+            Article article = ArticleParser.parse(text, stem);
+            byId.put(article.id(), article);
+        } catch (ArticleFormatException e) {
+            problems.add(fileName + ": " + e.getMessage());
+        }
+    }
+}

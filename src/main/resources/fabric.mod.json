@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "aegis_wiki",
+  "version": "${version}",
+  "name": "AEGIS Wiki",
+  "description": "A searchable in-game mini-wiki: BendersMC advice plus practical Minecraft reference.",
+  "authors": ["AEGIS"],
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["io.aegis.wiki.client.AegisWikiClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

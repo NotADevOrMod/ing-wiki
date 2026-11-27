@@ -1,0 +1,5 @@
+# Built-in articles, one path per line, relative to this folder.
+ingame/villager-schedule.md
+ingame/day-night-cycle.md
+benders/sample-how-this-pack-works.md
+benders/sample-example-rule.md
