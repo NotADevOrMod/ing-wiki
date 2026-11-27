@@ -6,11 +6,13 @@ import static io.aegis.wiki.ui.ArticleLayout.MUTED;
 
 import io.aegis.wiki.core.Article;
 import io.aegis.wiki.core.ArticleSearch;
+import io.aegis.wiki.core.ImportResult;
 import io.aegis.wiki.core.Tab;
 import io.aegis.wiki.core.VersionBadge;
 import io.aegis.wiki.core.WikiService;
 import io.aegis.wiki.ui.ArticleLayout;
 import java.net.URI;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -33,6 +35,8 @@ public final class WikiScreen extends Screen {
     private static final int BUTTON_HEIGHT = 18;
     private static final int SCROLL_ROWS_PER_NOTCH = 3;
     private static final String PLACEHOLDER = "Search the wiki...";
+    private static final String IMPORT_HINT = "Tip: drag a .aegiswiki file onto this window to import it";
+    private static final int BAD = 0xFFFF8A80;
 
     private final WikiService service;
     private final FontPainter painter = new FontPainter();
@@ -54,6 +58,7 @@ public final class WikiScreen extends Screen {
     private List<ArticleLayout.Row> rows = List.of();
     private int firstRow;
     private String notice = "";
+    private boolean noticeGood;
 
     public WikiScreen(WikiService service) {
         super(Component.literal("Wiki"));
@@ -284,10 +289,19 @@ public final class WikiScreen extends Screen {
         if (skipped > 0) {
             parts.add(skipped + " file(s) skipped, see the game log");
         }
-        if (!parts.isEmpty()) {
-            String status = painter.fit(String.join("  -  ", parts), width - 100);
-            painter.text(status, left + (width - painter.width(status)) / 2, bottom() - 13, MUTED);
+
+        String line;
+        int color = MUTED;
+        if (!notice.isEmpty()) {
+            line = notice;
+            color = noticeGood ? GOOD : BAD;
+        } else if (!parts.isEmpty()) {
+            line = String.join("  -  ", parts);
+        } else {
+            line = IMPORT_HINT;
         }
+        String status = painter.fit(line, width - 100);
+        painter.text(status, left + (width - painter.width(status)) / 2, bottom() - 13, color);
     }
 
     // ---- article view -----------------------------------------------------------------------
@@ -295,15 +309,24 @@ public final class WikiScreen extends Screen {
     private void showArticle(Article article) {
         service.recents().touch(article.id());
         open = article;
-        notice = "";
+        clearNotice();
         firstRow = 0;
         rebuildWidgets();
     }
 
     private void closeArticle() {
         open = null;
-        notice = "";
+        clearNotice();
         rebuildWidgets();
+    }
+
+    private void showNotice(boolean good, String message) {
+        notice = message;
+        noticeGood = good;
+    }
+
+    private void clearNotice() {
+        notice = "";
     }
 
     private void layoutArticle() {
@@ -315,11 +338,11 @@ public final class WikiScreen extends Screen {
         try {
             uri = URI.create(open.sourceUrl());
         } catch (IllegalArgumentException e) {
-            notice = "That link is not valid: " + open.sourceUrl();
+            showNotice(false, "That link is not valid: " + open.sourceUrl());
             return;
         }
         if (!McCompat.openLink(this, uri)) {
-            notice = "Could not open the link on this version: " + open.sourceUrl();
+            showNotice(false, "Could not open the link on this version: " + open.sourceUrl());
         }
     }
 
@@ -385,7 +408,7 @@ public final class WikiScreen extends Screen {
                     left + 102, bottom() - 20 + 5, MUTED);
         }
         if (!notice.isEmpty()) {
-            painter.text(painter.fit(notice, width), left, bottom() - 34, 0xFFFF8A80);
+            painter.text(painter.fit(notice, width), left, bottom() - 34, noticeGood ? GOOD : BAD);
         }
     }
 
@@ -436,6 +459,30 @@ public final class WikiScreen extends Screen {
             refreshBrowse();
         }
         return true;
+    }
+
+    /**
+     * Imports .aegiswiki files dropped onto the window. Declared without @Override for the same
+     * reason as {@link #mouseScrolled}: if Minecraft changes this signature, dropping stops working
+     * but packs copied into config/aegis-wiki/imports are still loaded.
+     */
+    public void onFilesDrop(List<Path> paths) {
+        int imported = 0;
+        String last = "";
+        for (Path path : paths) {
+            ImportResult result = service.importPack(path);
+            if (result.ok()) {
+                imported++;
+            }
+            last = result.message();
+        }
+        if (paths.isEmpty()) {
+            return;
+        }
+        showNotice(imported > 0, paths.size() == 1 ? last : "Imported " + imported + " of " + paths.size() + " files");
+        if (open == null) {
+            refreshBrowse();
+        }
     }
 
     /** Escape steps back from an article to the list before it closes the screen. */

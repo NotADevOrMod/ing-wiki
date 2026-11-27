@@ -8,19 +8,23 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Stream;
 
 /**
  * Every article currently available to the screen.
  *
- * <p>Built-in articles ship inside the jar, so they are updated with the mod. Articles in the
- * player's config folder are loaded afterwards and replace a built-in article with the same id.
- * Files that cannot be read are skipped and reported in {@link #problems()}.
+ * <p>Built-in articles ship inside the jar, so they are updated with the mod. Imported
+ * {@code .aegiswiki} packs are loaded next, then loose {@code .md} files from the player's config
+ * folder. Each stage replaces an earlier article with the same id, so the player's own files always
+ * win. Files that cannot be read are skipped and reported in {@link #problems()}.
  */
 public final class ArticleLibrary {
 
     private static final String BUILT_IN_ROOT = "assets/aegis_wiki/packs/";
+    public static final String IMPORTS_FOLDER = "imports";
+
     private static final String[] USER_FOLDERS = {Tab.BENDERS.id(), Tab.INGAME.id()};
 
     private final Map<String, Article> byId;
@@ -36,6 +40,7 @@ public final class ArticleLibrary {
         List<String> problems = new ArrayList<>();
 
         loadBuiltIn(loader, byId, problems);
+        loadImports(userRoot.resolve(IMPORTS_FOLDER), byId, problems);
         for (String folder : USER_FOLDERS) {
             loadFolder(userRoot.resolve(folder), byId, problems);
         }
@@ -86,6 +91,35 @@ public final class ArticleLibrary {
             }
         } catch (IOException e) {
             problems.add("built-in pack: " + e.getMessage());
+        }
+    }
+
+    private static void loadImports(Path folder, Map<String, Article> byId, List<String> problems) {
+        if (!Files.isDirectory(folder)) {
+            return;
+        }
+        List<Path> files = new ArrayList<>();
+        try (Stream<Path> listing = Files.list(folder)) {
+            listing.filter(path -> path.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(PackImporter.EXTENSION))
+                    .sorted()
+                    .forEach(files::add);
+        } catch (IOException e) {
+            problems.add(folder + ": " + e.getMessage());
+            return;
+        }
+        for (Path file : files) {
+            String fileName = file.getFileName().toString();
+            try {
+                PackImporter.Pack pack = PackImporter.read(file);
+                for (Article article : pack.articles()) {
+                    byId.put(article.id(), article);
+                }
+                for (String skipped : pack.skipped()) {
+                    problems.add(fileName + " > " + skipped);
+                }
+            } catch (PackFormatException e) {
+                problems.add(fileName + ": " + e.getMessage());
+            }
         }
     }
 

@@ -20,6 +20,26 @@ If you already have a working workflow in `aegis-afk-tracker`, you can copy that
 - Mouse wheel, or the Up/Down buttons, scroll long articles. Escape goes back to the list.
 - "Open on wiki" opens the full page through Minecraft's own link confirmation.
 
+## Importing packs (.aegiswiki)
+
+Drag a `.aegiswiki` file onto the open wiki screen. The mod checks it, keeps a copy in
+`config/aegis-wiki/imports/` and adds its articles straight away. If dragging does nothing, copy the
+file into that folder yourself and reopen the screen.
+
+A pack is a plain zip file renamed to `.aegiswiki`:
+
+```
+pack.txt              name: My pack
+                      format: 1
+articles/anything.md  one article per file, same format as below
+```
+
+Packs can only contain text. They are read in memory, never unpacked to disk, and limited to 5 MB,
+300 files and 128 KB per article. To remove a pack, delete its file from the imports folder.
+
+Load order is built-in, then imported packs, then your own files. When two articles share an `id`, the
+later one wins, so a pack can update a built-in article and your own file can override a pack.
+
 ## Adding articles
 
 The mod creates `config/aegis-wiki/benders/` and `config/aegis-wiki/ingame/`. Drop `.md` files in
@@ -87,7 +107,7 @@ Wiki images and Mojang textures are not bundled. Keep verbatim wiki text out of 
 
 ## Layout of the code
 
-- `core`: article model, parser, search, version badge, recents, library. No Minecraft code.
+- `core`: article model, parser, pack importer, search, version badge, recents, library. No Minecraft code.
 - `ui`: turns an article into scrollable rows through a small `Painter` interface. No Minecraft code.
 - `client`: the screen, the keybind and the only code that touches Minecraft's renderer.
   `McCompat` holds the two calls whose names have changed between 26.x releases.
