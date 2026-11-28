@@ -1,6 +1,8 @@
 package io.aegis.wiki.core;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -21,6 +23,7 @@ public final class WikiService {
         this.gameVersion = gameVersion;
         this.recents = new RecentStore(packRoot.resolve("recent.txt"));
         createPackFolders();
+        writeTemplates();
         reload();
     }
 
@@ -90,6 +93,33 @@ public final class WikiService {
             stem = "pack" + stem;
         }
         return stem + PackImporter.EXTENSION;
+    }
+
+    /**
+     * Drops a starter article called _template.md into each pack folder the first time the mod runs.
+     * Files starting with an underscore are never loaded as articles, so the template is only there to
+     * copy and rename. A marker file stops it being recreated after the player deletes it.
+     */
+    private void writeTemplates() {
+        Path marker = packRoot.resolve(".templates-written");
+        if (Files.exists(marker)) {
+            return;
+        }
+        try (InputStream in = loader.getResourceAsStream("assets/aegis_wiki/template.md")) {
+            if (in == null) {
+                return;
+            }
+            String template = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            for (Tab tab : Tab.values()) {
+                Path target = packRoot.resolve(tab.id()).resolve("_template.md");
+                if (!Files.exists(target)) {
+                    Files.writeString(target, template.replace("{{tab}}", tab.id()), StandardCharsets.UTF_8);
+                }
+            }
+            Files.writeString(marker, "templates created\n", StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            // A missing template is a convenience lost, not a reason to stop the wiki loading.
+        }
     }
 
     private void createPackFolders() {

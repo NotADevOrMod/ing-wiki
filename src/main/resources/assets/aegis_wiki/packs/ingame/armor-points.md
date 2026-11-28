@@ -11,12 +11,12 @@ Armor reduces incoming damage. Every armor point blocks about 4 percent of the d
 
 ::table
 Material | Helmet | Chestplate | Leggings | Boots | Full set
-Leather | 1 | 3 | 2 | 1 | 7
-Gold | 2 | 5 | 3 | 1 | 11
-Chain | 2 | 5 | 4 | 1 | 12
-Iron | 2 | 6 | 5 | 2 | 15
-Diamond | 3 | 8 | 6 | 3 | 20
-Netherite | 3 | 8 | 6 | 3 | 20
+{item:leather_chestplate} Leather | 1 | 3 | 2 | 1 | 7
+{item:golden_chestplate} Gold | 2 | 5 | 3 | 1 | 11
+{item:chainmail_chestplate} Chain | 2 | 5 | 4 | 1 | 12
+{item:iron_chestplate} Iron | 2 | 6 | 5 | 2 | 15
+{item:diamond_chestplate} Diamond | 3 | 8 | 6 | 3 | 20
+{item:netherite_chestplate} Netherite | 3 | 8 | 6 | 3 | 20
 ::end
 
 # Beyond the numbers

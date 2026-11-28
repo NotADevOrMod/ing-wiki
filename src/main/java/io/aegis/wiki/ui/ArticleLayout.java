@@ -21,7 +21,9 @@ public final class ArticleLayout {
     public static final int GOLD = 0xFFFFC857;
     public static final int GOOD = 0xFF6FD08C;
 
-    private static final int STEP = LINE_HEIGHT + 2;
+    static final int STEP = LINE_HEIGHT + 2;
+    /** Row height when a line holds a 16 pixel item or block icon. */
+    static final int ICON_STEP = 18;
     private static final int BAR_HEIGHT = 16;
     private static final int[] PALETTE = {
         0xFF4C8BF5, 0xFF4CAF7A, 0xFFE6A23C, 0xFFB46BDB, 0xFFD9605A, 0xFF4FB3BF
@@ -85,36 +87,78 @@ public final class ArticleLayout {
 
     private static void addTable(List<Row> rows, Block.Table table, int width, Painter painter) {
         int columns = table.header().size();
+        List<List<String>> all = new ArrayList<>();
+        all.add(table.header());
+        all.addAll(table.rows());
+
         int[] natural = new int[columns];
+        int[] minimum = new int[columns];
         for (int c = 0; c < columns; c++) {
-            int widest = painter.width(table.header().get(c));
-            for (List<String> row : table.rows()) {
-                widest = Math.max(widest, painter.width(row.get(c)));
+            for (List<String> row : all) {
+                String cell = row.get(c);
+                natural[c] = Math.max(natural[c], Rich.width(cell, painter) + 2 * TableRow.PAD);
+                minimum[c] = Math.max(minimum[c], longestWord(cell, painter) + 2 * TableRow.PAD);
             }
-            natural[c] = widest + 2 * TableRow.PAD;
+        }
+        int[] widths = columnWidths(natural, minimum, width);
+
+        for (int r = 0; r < all.size(); r++) {
+            List<List<String>> wrapped = new ArrayList<>();
+            for (int c = 0; c < columns; c++) {
+                wrapped.add(wrap(all.get(r).get(c), widths[c] - 2 * TableRow.PAD, painter));
+            }
+            rows.add(new TableRow(wrapped, widths, r == 0, r > 0 && r % 2 == 0));
+        }
+    }
+
+    /**
+     * Picks column widths. Columns keep their natural width when everything fits. Otherwise each
+     * column gets at least its longest word, and the remaining space is shared in proportion to how
+     * much more room each column would like, so long text wraps instead of being cut off.
+     */
+    static int[] columnWidths(int[] natural, int[] minimum, int width) {
+        int columns = natural.length;
+        int[] widths = new int[columns];
+        int naturalSum = 0;
+        int minimumSum = 0;
+        for (int c = 0; c < columns; c++) {
+            naturalSum += natural[c];
+            minimumSum += minimum[c];
         }
 
-        int sum = 0;
-        for (int w : natural) {
-            sum += w;
-        }
-        int[] widths = new int[columns];
-        if (sum <= width) {
-            int extra = width - sum;
+        if (naturalSum <= width) {
+            int extra = width - naturalSum;
             for (int c = 0; c < columns; c++) {
                 widths[c] = natural[c] + extra / columns;
             }
             widths[columns - 1] += extra - (extra / columns) * columns;
-        } else {
+        } else if (minimumSum >= width) {
             for (int c = 0; c < columns; c++) {
-                widths[c] = Math.max(24, natural[c] * width / sum);
+                widths[c] = Math.max(1, minimum[c] * width / minimumSum);
             }
+        } else {
+            int spare = width - minimumSum;
+            int wanted = 0;
+            for (int c = 0; c < columns; c++) {
+                wanted += natural[c] - minimum[c];
+            }
+            int used = 0;
+            for (int c = 0; c < columns; c++) {
+                int share = wanted == 0 ? 0 : (int) ((long) spare * (natural[c] - minimum[c]) / wanted);
+                widths[c] = minimum[c] + share;
+                used += widths[c];
+            }
+            widths[columns - 1] += width - used;
         }
+        return widths;
+    }
 
-        rows.add(new TableRow(table.header(), widths, true, false));
-        for (int r = 0; r < table.rows().size(); r++) {
-            rows.add(new TableRow(table.rows().get(r), widths, false, r % 2 == 1));
+    private static int longestWord(String text, Painter painter) {
+        int longest = 0;
+        for (String word : text.split("\\s+")) {
+            longest = Math.max(longest, Rich.width(word, painter));
         }
+        return longest;
     }
 
     private static void addTimeline(List<Row> rows, Block.Timeline timeline, int width) {
@@ -138,7 +182,7 @@ public final class ArticleLayout {
             }
             if (line.length() == 0) {
                 line.append(word);
-            } else if (painter.width(line + " " + word) <= maxWidth) {
+            } else if (Rich.width(line + " " + word, painter) <= maxWidth) {
                 line.append(' ').append(word);
             } else {
                 lines.add(line.toString());
@@ -162,15 +206,15 @@ public final class ArticleLayout {
     private record TextRow(String text, int color, int indent, String marker) implements Row {
         @Override
         public int height() {
-            return STEP;
+            return Rich.rowHeight(text);
         }
 
         @Override
         public void draw(Painter painter, int x, int y) {
             if (!marker.isEmpty()) {
-                painter.text(marker, x + 2, y + 1, GOLD);
+                painter.text(marker, x + 2, y + 1 + (height() - STEP) / 2, GOLD);
             }
-            painter.text(text, x + indent, y + 1, color);
+            Rich.draw(text, painter, x + indent, y, height(), color);
         }
     }
 
@@ -192,23 +236,46 @@ public final class ArticleLayout {
 
         @Override
         public int height() {
-            return STEP + (top ? EDGE : 0) + (bottom ? EDGE : 0);
+            return Rich.rowHeight(text) + (top ? EDGE : 0) + (bottom ? EDGE : 0);
         }
 
         @Override
         public void draw(Painter painter, int x, int y) {
             painter.rect(x, y, x + width, y + height(), 0x40FFC857);
             painter.rect(x, y, x + 3, y + height(), GOLD);
-            painter.text(text, x + 9, y + (top ? EDGE : 0) + 1, TEXT);
+            Rich.draw(text, painter, x + 9, y + (top ? EDGE : 0), Rich.rowHeight(text), TEXT);
         }
     }
 
-    private record TableRow(List<String> cells, int[] widths, boolean header, boolean shaded) implements Row {
+    private record TableRow(List<List<String>> cells, int[] widths, boolean header, boolean shaded) implements Row {
         static final int PAD = 4;
+
+        private int lineCount() {
+            int most = 1;
+            for (List<String> cell : cells) {
+                most = Math.max(most, cell.size());
+            }
+            return most;
+        }
+
+        /** The height of line i: tall enough for the tallest cell on that line. */
+        private int lineHeight(int line) {
+            int tallest = STEP;
+            for (List<String> cell : cells) {
+                if (line < cell.size()) {
+                    tallest = Math.max(tallest, Rich.rowHeight(cell.get(line)));
+                }
+            }
+            return tallest;
+        }
 
         @Override
         public int height() {
-            return STEP + 3;
+            int total = 3;
+            for (int line = 0; line < lineCount(); line++) {
+                total += lineHeight(line);
+            }
+            return total;
         }
 
         @Override
@@ -222,11 +289,18 @@ public final class ArticleLayout {
             } else if (shaded) {
                 painter.rect(x, y, x + total, y + height(), 0x26FFFFFF);
             }
-            int cellX = x;
-            for (int c = 0; c < widths.length; c++) {
-                String text = painter.fit(cells.get(c), widths[c] - 2 * PAD);
-                painter.text(text, cellX + PAD, y + 2, header ? GOLD : TEXT);
-                cellX += widths[c];
+            int lineY = y + 1;
+            for (int line = 0; line < lineCount(); line++) {
+                int rowHeight = lineHeight(line);
+                int cellX = x;
+                for (int c = 0; c < widths.length; c++) {
+                    List<String> lines = cells.get(c);
+                    if (line < lines.size()) {
+                        Rich.draw(lines.get(line), painter, cellX + PAD, lineY, rowHeight, header ? GOLD : TEXT);
+                    }
+                    cellX += widths[c];
+                }
+                lineY += rowHeight;
             }
         }
     }

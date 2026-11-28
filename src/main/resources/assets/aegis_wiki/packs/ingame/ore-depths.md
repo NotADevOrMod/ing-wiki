@@ -11,14 +11,14 @@ The Overworld runs from Y -64 to Y 320. Ores generate most often at certain heig
 
 ::table
 Ore | Most common near
-Diamond | Y -59
-Redstone | Y -59
-Gold | Y -16
-Lapis lazuli | Y 0
-Iron | Y 15 (and Y 232 in mountains)
-Copper | Y 48
-Coal | Y 45
-Emerald | Mountain biomes only
+{block:diamond_ore} Diamond | Y -59
+{block:redstone_ore} Redstone | Y -59
+{block:gold_ore} Gold | Y -16
+{block:lapis_ore} Lapis lazuli | Y 0
+{block:iron_ore} Iron | Y 15 (and Y 232 in mountains)
+{block:copper_ore} Copper | Y 48
+{block:coal_ore} Coal | Y 45
+{block:emerald_ore} Emerald | Mountain biomes only
 ::end
 
 # The Nether

@@ -40,6 +40,22 @@ Packs can only contain text. They are read in memory, never unpacked to disk, an
 Load order is built-in, then imported packs, then your own files. When two articles share an `id`, the
 later one wins, so a pack can update a built-in article and your own file can override a pack.
 
+## Writing your own articles
+
+Click **Open folder** on the main screen, open `benders` or `ingame`, copy `_template.md`, rename the
+copy (a `.md` or `.txt` file both work), edit it in any text editor, save, and reopen the wiki. The
+template explains every option. Files starting with an underscore are never loaded, so use that for drafts.
+
+Icons can go anywhere in text, including table cells:
+
+- `{heart}`, `{heart:half}`, `{heart:empty}` and `{shank}`, `{shank:half}`, `{shank:empty}`
+- `{item:diamond}` for an item picture and `{block:obsidian}` for a block picture, using the
+  lowercase texture name from your game
+
+Icons come from your own game files and are never bundled. A pink and black square means the name is not
+a texture in your game. Put a backslash in front of a token to show it as plain text. Add `staff: true`
+to an article header to mark it STAFF ONLY.
+
 ## Adding articles
 
 The mod creates `config/aegis-wiki/benders/` and `config/aegis-wiki/ingame/`. Drop `.md` files in

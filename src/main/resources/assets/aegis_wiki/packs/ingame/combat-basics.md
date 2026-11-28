@@ -8,12 +8,12 @@ source: Minecraft Wiki | https://minecraft.wiki/w/Combat
 ---
 # Sword damage
 ::table
-Sword | Damage (half-hearts)
-Wooden, golden | 4
-Stone | 5
-Iron | 6
-Diamond | 7
-Netherite | 8
+Sword | Damage
+{item:wooden_sword} {item:golden_sword} Wooden, golden | {heart}{heart} (4)
+{item:stone_sword} Stone | {heart}{heart}{heart:half} (5)
+{item:iron_sword} Iron | {heart}{heart}{heart} (6)
+{item:diamond_sword} Diamond | {heart}{heart}{heart}{heart:half} (7)
+{item:netherite_sword} Netherite | {heart}{heart}{heart}{heart} (8)
 ::end
 
 # Swinging well

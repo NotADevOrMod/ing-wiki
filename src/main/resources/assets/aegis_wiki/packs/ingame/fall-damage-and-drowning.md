@@ -7,7 +7,7 @@ verified:
 source: Minecraft Wiki | https://minecraft.wiki/w/Damage
 ---
 # Falling
-You take 1 point of damage (half a heart) for each block you fall beyond the first 3. A fall of about 23 blocks or more kills a full-health player with no protection.
+You take 1 point of damage (half a heart {heart:half}) for each block you fall beyond the first 3. A fall of about 23 blocks or more kills a full-health player with no protection.
 
 ::table
 What you land on | Result

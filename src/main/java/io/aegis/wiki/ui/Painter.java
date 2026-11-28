@@ -1,5 +1,7 @@
 package io.aegis.wiki.ui;
 
+import io.aegis.wiki.core.Icon;
+
 /**
  * The few drawing and measuring operations article layout needs.
  *
@@ -15,7 +17,13 @@ public interface Painter {
     /** Fills the rectangle from (x1, y1) up to but not including (x2, y2). */
     void rect(int x1, int y1, int x2, int y2, int argb);
 
-    /** Shortens text with an ellipsis so it fits in maxWidth pixels. */
+    /**
+     * Draws an inline icon with its top-left corner at (x, y), at {@link Icon#size()} pixels square.
+     * Returns false when the icon could not be drawn, so the caller can show a placeholder.
+     */
+    boolean icon(Icon icon, int x, int y);
+
+    /** Shortens plain text with an ellipsis so it fits in maxWidth pixels. */
     default String fit(String text, int maxWidth) {
         if (width(text) <= maxWidth) {
             return text;

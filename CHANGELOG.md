@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.2.0
+
+**Added**
+- Inline icons in articles, drawn from your own game so they match your version and resource pack: hearts and hunger shanks (`{heart}`, `{heart:half}`, `{shank}`, `{shank:empty}` and so on), item pictures (`{item:diamond}`) and block pictures (`{block:obsidian}`). They work in paragraphs and inside table cells, and rows grow tall enough for 16 pixel icons. A backslash in front of a token shows it as text. If the game's drawing call does not match, icons switch off for the session and plain squares are shown instead.
+- Icons added to the Hunger, Best foods, Light levels, Combat, Beacon, Ore depths, Tool tiers and Fall damage articles, and the Armor article.
+- STAFF ONLY labelling: an article with `staff: true` in its header shows a red warning under its title and `[Staff]` in lists.
+- Easier article writing: loose `.txt` files work as well as `.md`, files starting with an underscore are skipped (drafts and templates), and a `_template.md` is created in each pack folder the first time the mod runs (it is never recreated if you delete it).
+- "Open folder" button on the main screen opens `config/aegis-wiki`. If that is not possible on this version, the screen tells you where the folder is.
+
+**Checked against**
+- The Minecraft-free code passed 117 automated checks, including icon parsing, escaping, row heights, templates, `.txt` files and staff flags.
+- The icon drawing code was tested against stand-in game classes, not the real game.
+- Not yet seen in game: the icons, the Open folder button and the STAFF ONLY label.
+
+## 1.1.1
+
+**Fixed**
+- Long table cells are now wrapped onto several lines instead of being cut off with "...". Column widths give each column at least its longest word and share the rest by need. This matters for rule tables where the full wording must stay readable.
+
+**Checked against**
+- The wrapping logic passed a check across 50 articles at 340 px wide with nothing running past the panel, plus the 98 earlier checks.
+- Not yet seen in game; this changes only the article layout code.
+
 ## 1.1.0
 
 **Added**

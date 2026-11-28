@@ -11,18 +11,18 @@ Hunger points fill the visible bar. Saturation decides how long you stay full. C
 
 ::table
 Food | Hunger | Saturation
-Golden carrot | 6 | 14.4
-Cooked steak | 8 | 12.8
-Cooked porkchop | 8 | 12.8
-Cooked mutton | 6 | 9.6
-Cooked salmon | 6 | 9.6
-Cooked chicken | 6 | 7.2
-Bread | 5 | 6
-Baked potato | 5 | 6
-Cooked cod | 5 | 6
-Pumpkin pie | 8 | 4.8
-Carrot | 3 | 3.6
-Apple | 4 | 2.4
+{item:golden_carrot} Golden carrot | {shank}{shank}{shank} (6) | 14.4
+{item:cooked_beef} Cooked steak | {shank}{shank}{shank}{shank} (8) | 12.8
+{item:cooked_porkchop} Cooked porkchop | {shank}{shank}{shank}{shank} (8) | 12.8
+{item:cooked_mutton} Cooked mutton | {shank}{shank}{shank} (6) | 9.6
+{item:cooked_salmon} Cooked salmon | {shank}{shank}{shank} (6) | 9.6
+{item:cooked_chicken} Cooked chicken | {shank}{shank}{shank} (6) | 7.2
+{item:bread} Bread | {shank}{shank}{shank:half} (5) | 6
+{item:baked_potato} Baked potato | {shank}{shank}{shank:half} (5) | 6
+{item:cooked_cod} Cooked cod | {shank}{shank}{shank:half} (5) | 6
+{item:pumpkin_pie} Pumpkin pie | {shank}{shank}{shank}{shank} (8) | 4.8
+{item:carrot} Carrot | {shank}{shank:half} (3) | 3.6
+{item:apple} Apple | {shank}{shank} (4) | 2.4
 ::end
 
 # Tips

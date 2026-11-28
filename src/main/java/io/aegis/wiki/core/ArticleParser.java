@@ -74,6 +74,12 @@ public final class ArticleParser {
             }
         }
 
+        String staff = meta.getOrDefault("staff", "").toLowerCase(Locale.ROOT);
+        if (!staff.isEmpty() && !staff.equals("true") && !staff.equals("false")) {
+            throw new ArticleFormatException("'staff' must be true or false");
+        }
+        boolean staffOnly = staff.equals("true");
+
         String verified = meta.getOrDefault("verified", "");
         if (verified.equalsIgnoreCase("unverified")) {
             verified = "";
@@ -96,7 +102,7 @@ public final class ArticleParser {
         }
 
         List<Block> blocks = parseBody(lines, index);
-        return new Article(id, title, tab, tags, verified, sourceName, sourceUrl, blocks);
+        return new Article(id, title, tab, tags, staffOnly, verified, sourceName, sourceUrl, blocks);
     }
 
     private static List<String> normalise(String raw) {

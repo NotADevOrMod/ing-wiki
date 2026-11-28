@@ -4,6 +4,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.net.URI;
+import java.nio.file.Path;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -67,6 +68,38 @@ final class McCompat {
             }
         }
         LOG.warn("No link confirmation method found on this Minecraft version");
+        return false;
+    }
+
+    /**
+     * Opens a folder in the system file browser through the game's own helper. Returns false if the
+     * helper is not available on this version, so the screen can tell the player where the folder is.
+     */
+    static boolean openFolder(Path folder) {
+        try {
+            Object platform = Class.forName("net.minecraft.Util").getMethod("getPlatform").invoke(null);
+            Class<?> type = platform.getClass();
+            while (!Modifier.isPublic(type.getModifiers()) && type.getSuperclass() != null) {
+                type = type.getSuperclass();
+            }
+            for (Method method : type.getMethods()) {
+                if (method.getParameterCount() != 1) {
+                    continue;
+                }
+                String name = method.getName();
+                Class<?> parameter = method.getParameterTypes()[0];
+                if (name.equals("openPath") && parameter == Path.class) {
+                    method.invoke(platform, folder);
+                    return true;
+                }
+                if (name.equals("openFile") && parameter == java.io.File.class) {
+                    method.invoke(platform, folder.toFile());
+                    return true;
+                }
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            LOG.warn("Opening the folder failed: {}", e.toString());
+        }
         return false;
     }
 

@@ -7,7 +7,7 @@ verified:
 source: Minecraft Wiki | https://minecraft.wiki/w/Hunger
 ---
 # How hunger works
-The hunger bar holds 20 points, shown as 10 drumsticks. Hidden behind it is saturation, a buffer that is used up before the visible bar starts to drop. Food that gives a lot of saturation keeps you full for longer.
+The hunger bar holds 20 points, shown as 10 shanks. A full shank {shank} is 2 points and half a shank {shank:half} is 1 point. Health works the same way, with 20 points shown as 10 hearts: a full heart {heart} is 2 points and a half heart {heart:half} is 1. Hidden behind it is saturation, a buffer that is used up before the visible bar starts to drop. Food that gives a lot of saturation keeps you full for longer.
 
 ::table
 Hunger level | What it does

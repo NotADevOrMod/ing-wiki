@@ -129,7 +129,7 @@ public final class ArticleLibrary {
         }
         List<Path> files = new ArrayList<>();
         try (Stream<Path> listing = Files.list(folder)) {
-            listing.filter(path -> path.getFileName().toString().endsWith(".md")).sorted().forEach(files::add);
+            listing.filter(ArticleLibrary::isArticleFile).sorted().forEach(files::add);
         } catch (IOException e) {
             problems.add(folder + ": " + e.getMessage());
             return;
@@ -143,8 +143,14 @@ public final class ArticleLibrary {
         }
     }
 
+    /** Loose article files are .md or .txt. Names starting with an underscore are templates and are skipped. */
+    private static boolean isArticleFile(Path path) {
+        String name = path.getFileName().toString().toLowerCase(Locale.ROOT);
+        return !name.startsWith("_") && (name.endsWith(".md") || name.endsWith(".txt"));
+    }
+
     private static void add(Map<String, Article> byId, List<String> problems, String fileName, String text) {
-        String stem = fileName.substring(fileName.lastIndexOf('/') + 1).replaceFirst("\\.md$", "");
+        String stem = fileName.substring(fileName.lastIndexOf('/') + 1).replaceFirst("\\.(md|txt)$", "");
         try {
             Article article = ArticleParser.parse(text, stem);
             byId.put(article.id(), article);

@@ -11,15 +11,15 @@ Light is measured from 0 to 15. Hostile mobs spawn in darkness, so keeping an ar
 
 ::table
 Source | Light level
-Beacon, glowstone, sea lantern, shroomlight | 15
+{block:glowstone} Beacon, glowstone, sea lantern, shroomlight | 15
 Lantern, campfire, jack o'lantern | 15
 Lava | 15
-Torch, end rod | 14
+{block:torch} Torch, end rod | 14
 Lit furnace | 13
 Nether portal | 11
 Soul torch, soul lantern, soul campfire | 10
 Crying obsidian | 10
-Redstone torch, enchanting table, ender chest | 7
+{block:redstone_torch} Redstone torch, enchanting table, ender chest | 7
 Candle | 3 per candle, up to 12 with four
 ::end
 

@@ -28,3 +28,13 @@ Level | Choices
 
 # Payment
 Pay with an iron ingot, gold ingot, emerald, diamond or netherite ingot. Payment is used up only once, when you choose the effects.
+
+# Pyramid blocks and payment
+::table
+Block | Payment
+{block:iron_block} Iron block | {item:iron_ingot} Iron ingot
+{block:gold_block} Gold block | {item:gold_ingot} Gold ingot
+{block:emerald_block} Emerald block | {item:emerald} Emerald
+{block:diamond_block} Diamond block | {item:diamond} Diamond
+{block:netherite_block} Netherite block | {item:netherite_ingot} Netherite ingot
+::end

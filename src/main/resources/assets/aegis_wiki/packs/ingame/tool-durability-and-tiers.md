@@ -9,12 +9,12 @@ source: Minecraft Wiki | https://minecraft.wiki/w/Tool
 # Durability
 ::table
 Material | Uses before breaking | Mining speed
-Wood | 59 | 2
-Stone | 131 | 4
-Iron | 250 | 6
-Diamond | 1561 | 8
-Netherite | 2031 | 9
-Gold | 32 | 12
+{item:wooden_pickaxe} Wood | 59 | 2
+{item:stone_pickaxe} Stone | 131 | 4
+{item:iron_pickaxe} Iron | 250 | 6
+{item:diamond_pickaxe} Diamond | 1561 | 8
+{item:netherite_pickaxe} Netherite | 2031 | 9
+{item:golden_pickaxe} Gold | 32 | 12
 ::end
 
 # What each pickaxe can mine

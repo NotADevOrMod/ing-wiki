@@ -37,6 +37,7 @@ public final class WikiScreen extends Screen {
     private static final String PLACEHOLDER = "Search the wiki...";
     private static final String IMPORT_HINT = "Tip: drag a .aegiswiki file onto this window to import it";
     private static final int BAD = 0xFFFF8A80;
+    private static final String STAFF_WARNING = "STAFF ONLY - hide this screen when streaming or screen sharing";
 
     private final WikiService service;
     private final FontPainter painter = new FontPainter();
@@ -118,12 +119,15 @@ public final class WikiScreen extends Screen {
         int width = panelWidth();
         int y = top();
 
-        searchBox = new EditBox(this.font, left, y, width, BUTTON_HEIGHT, Component.literal("Search"));
+        searchBox = new EditBox(this.font, left, y, width - 86, BUTTON_HEIGHT, Component.literal("Search"));
         searchBox.setMaxLength(48);
         searchBox.setValue(query);
         searchBox.setSuggestion(query.isEmpty() ? PLACEHOLDER : null);
         searchBox.setResponder(this::onQueryChanged);
         addRenderableWidget(searchBox);
+        addRenderableWidget(Button.builder(Component.literal("Open folder"), button -> openFolder())
+                .bounds(left + width - 82, y, 82, BUTTON_HEIGHT)
+                .build());
         setInitialFocus(searchBox);
         y += 24;
 
@@ -183,6 +187,12 @@ public final class WikiScreen extends Screen {
         return out;
     }
 
+    private void openFolder() {
+        if (!McCompat.openFolder(service.packRoot())) {
+            showNotice(false, "Could not open it here. The folder is config/aegis-wiki in your Minecraft folder.");
+        }
+    }
+
     private void onQueryChanged(String text) {
         query = text;
         searchBox.setSuggestion(text.isEmpty() ? PLACEHOLDER : null);
@@ -234,7 +244,8 @@ public final class WikiScreen extends Screen {
         int end = Math.min(shown.size(), listOffset + perPage);
         for (int i = listOffset; i < end; i++) {
             Article article = shown.get(i);
-            String label = query.isBlank() ? article.title() : "[" + article.tab().label() + "] " + article.title();
+            String label = (query.isBlank() ? "" : "[" + article.tab().label() + "] ")
+                    + (article.staffOnly() ? "[Staff] " : "") + article.title();
             addDynamic(Button.builder(Component.literal(painter.fit(label, width - 12)), button -> showArticle(article))
                     .bounds(left, y + (i - listOffset) * ROW_HEIGHT, width, ROW_HEIGHT - 2)
                     .build());
@@ -380,10 +391,19 @@ public final class WikiScreen extends Screen {
             case NONE -> MUTED;
         };
         String note = badge.kind() == VersionBadge.Kind.NONE ? open.tab().label() + " article" : badge.text();
-        painter.text(painter.fit(note, width), left, top + 22, badgeColor);
 
-        if (!open.tags().isEmpty()) {
-            painter.text(painter.fit("Tags: " + String.join(", ", open.tags()), width), left, top + 32, MUTED);
+        if (open.staffOnly()) {
+            painter.text(painter.fit(STAFF_WARNING, width), left, top + 22, BAD);
+            if (badge.kind() != VersionBadge.Kind.NONE) {
+                painter.text(painter.fit(note, width), left, top + 32, badgeColor);
+            } else if (!open.tags().isEmpty()) {
+                painter.text(painter.fit("Tags: " + String.join(", ", open.tags()), width), left, top + 32, MUTED);
+            }
+        } else {
+            painter.text(painter.fit(note, width), left, top + 22, badgeColor);
+            if (!open.tags().isEmpty()) {
+                painter.text(painter.fit("Tags: " + String.join(", ", open.tags()), width), left, top + 32, MUTED);
+            }
         }
 
         int viewTop = viewTop();

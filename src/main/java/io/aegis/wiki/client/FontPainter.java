@@ -1,5 +1,6 @@
 package io.aegis.wiki.client;
 
+import io.aegis.wiki.core.Icon;
 import io.aegis.wiki.ui.Painter;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -12,6 +13,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
  */
 final class FontPainter implements Painter {
 
+    private final IconDrawer icons = new IconDrawer();
     private Font font;
     private GuiGraphicsExtractor graphics;
 
@@ -36,5 +38,10 @@ final class FontPainter implements Painter {
     @Override
     public void rect(int x1, int y1, int x2, int y2, int argb) {
         graphics.fill(x1, y1, x2, y2, argb);
+    }
+
+    @Override
+    public boolean icon(Icon icon, int x, int y) {
+        return graphics != null && icons.draw(graphics, icon, x, y);
     }
 }
