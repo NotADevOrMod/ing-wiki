@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.1
+
+**Added**
+- Forced line breaks. End a line with a backslash to start a new line without the gap a blank line gives, or add `linebreaks: keep` to an article header to keep every line exactly as typed. A lone backslash on a line gives an empty line. The default is unchanged: lines in a row still join into one paragraph.
+
+**Changed**
+- The article lists in both tabs are now sorted by title, ignoring case. Search results are still ordered by relevance.
+
+**Checked against**
+- 126 automated checks pass, including line break handling and list sorting.
+- Reported working in game by the maintainer: inline icons, the STAFF ONLY label and `[Staff]` list prefix.
+
 ## 1.2.0
 
 **Added**

@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -51,6 +52,7 @@ public final class ArticleLibrary {
         return List.copyOf(byId.values());
     }
 
+    /** The articles in a tab, sorted by title ignoring case. */
     public List<Article> inTab(Tab tab) {
         List<Article> out = new ArrayList<>();
         for (Article article : byId.values()) {
@@ -58,6 +60,7 @@ public final class ArticleLibrary {
                 out.add(article);
             }
         }
+        out.sort(Comparator.comparing(Article::title, String.CASE_INSENSITIVE_ORDER));
         return out;
     }
 

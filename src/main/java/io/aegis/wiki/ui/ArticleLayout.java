@@ -47,8 +47,10 @@ public final class ArticleLayout {
                     rows.add(new HeadingRow(painter.fit(heading.text(), width), width));
                 }
                 case Block.Paragraph paragraph -> {
-                    for (String line : wrap(paragraph.text(), width, painter)) {
-                        rows.add(new TextRow(line, TEXT, 0, ""));
+                    for (String segment : paragraph.text().split("\n", -1)) {
+                        for (String line : wrap(segment, width, painter)) {
+                            rows.add(new TextRow(line, TEXT, 0, ""));
+                        }
                     }
                     rows.add(new Spacer(4));
                 }

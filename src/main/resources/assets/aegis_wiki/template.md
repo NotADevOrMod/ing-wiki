@@ -16,9 +16,17 @@ The block between the two lines of three dashes at the top is the header. These 
 - staff: true marks it STAFF ONLY. The wiki shows a clear warning label on it.
 - verified: the game version you last checked the facts on. Leave empty if unchecked. Only In-Game articles show a version note.
 - source: a name, a bar, then an https link, for the Open on wiki button.
+- linebreaks: keep makes every typed line its own line. The default is join.
 
 # The body
 Lines in a row join into one paragraph. A blank line starts a new one.
+
+# Line breaks
+Lines typed one under another are joined into one paragraph, the way text wraps in a book. To force a new line, end the line with a backslash. A blank line starts a new paragraph with a little space above it. If you would rather keep every line exactly as typed, add linebreaks: keep to the header.
+
+First line, forced break\
+Second line, forced break\
+Third line
 
 # This line is a heading because it starts with #
 - This line is a bullet because it starts with a dash and a space.

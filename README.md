@@ -46,6 +46,9 @@ Click **Open folder** on the main screen, open `benders` or `ingame`, copy `_tem
 copy (a `.md` or `.txt` file both work), edit it in any text editor, save, and reopen the wiki. The
 template explains every option. Files starting with an underscore are never loaded, so use that for drafts.
 
+Lines typed one under another join into one paragraph. End a line with a backslash to force a new
+line, or add `linebreaks: keep` to the header to keep every line as typed. Article lists are sorted by title.
+
 Icons can go anywhere in text, including table cells:
 
 - `{heart}`, `{heart:half}`, `{heart:empty}` and `{shank}`, `{shank:half}`, `{shank:empty}`

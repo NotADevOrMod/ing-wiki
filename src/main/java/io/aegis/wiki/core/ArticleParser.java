@@ -80,6 +80,11 @@ public final class ArticleParser {
         }
         boolean staffOnly = staff.equals("true");
 
+        String breaks = meta.getOrDefault("linebreaks", "join").toLowerCase(Locale.ROOT);
+        if (!breaks.equals("join") && !breaks.equals("keep")) {
+            throw new ArticleFormatException("'linebreaks' must be join or keep");
+        }
+
         String verified = meta.getOrDefault("verified", "");
         if (verified.equalsIgnoreCase("unverified")) {
             verified = "";
@@ -101,7 +106,7 @@ public final class ArticleParser {
             throw new ArticleFormatException("'source' links must start with https://");
         }
 
-        List<Block> blocks = parseBody(lines, index);
+        List<Block> blocks = parseBody(lines, index, breaks.equals("keep"));
         return new Article(id, title, tab, tags, staffOnly, verified, sourceName, sourceUrl, blocks);
     }
 
@@ -111,7 +116,7 @@ public final class ArticleParser {
         return Arrays.asList(text.split("\n", -1));
     }
 
-    private static List<Block> parseBody(List<String> lines, int start) throws ArticleFormatException {
+    private static List<Block> parseBody(List<String> lines, int start, boolean keepBreaks) throws ArticleFormatException {
         List<Block> out = new ArrayList<>();
         StringBuilder paragraph = new StringBuilder();
         int index = start;
@@ -139,10 +144,21 @@ public final class ArticleParser {
                 out.add(new Block.Callout(line.substring(1).strip()));
                 index++;
             } else {
-                if (paragraph.length() > 0) {
+                // A backslash at the end of a line forces a line break. With "linebreaks: keep" in the
+                // header, every line ends with one automatically. A '\n' stored in the paragraph marks it.
+                boolean hardBreak = keepBreaks;
+                String content = line;
+                if (line.endsWith("\\")) {
+                    hardBreak = true;
+                    content = line.substring(0, line.length() - 1).stripTrailing();
+                }
+                if (paragraph.length() > 0 && paragraph.charAt(paragraph.length() - 1) != '\n') {
                     paragraph.append(' ');
                 }
-                paragraph.append(line);
+                paragraph.append(content);
+                if (hardBreak) {
+                    paragraph.append('\n');
+                }
                 index++;
             }
         }
@@ -151,9 +167,10 @@ public final class ArticleParser {
     }
 
     private static void flush(List<Block> out, StringBuilder paragraph) {
-        if (paragraph.length() > 0) {
-            out.add(new Block.Paragraph(paragraph.toString()));
-            paragraph.setLength(0);
+        String text = paragraph.toString().stripTrailing();
+        paragraph.setLength(0);
+        if (!text.isEmpty()) {
+            out.add(new Block.Paragraph(text));
         }
     }
 
